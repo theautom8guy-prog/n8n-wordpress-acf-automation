@@ -1,0 +1,625 @@
+{
+  "name": "Mobile Price & Status Scraper (Sheets Sync)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -928,
+        -768
+      ],
+      "id": "faa443d4-1574-4491-b797-0e11eaa94c2a",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Your Sheet Name",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -656,
+        -768
+      ],
+      "id": "7548953d-8ee8-4aff-96ad-205b45bd5298",
+      "name": "Get row(s) in sheet1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8dca52dd-4de7-4fbf-9a3e-e87123da8e5c",
+              "leftValue": "={{ $json[\"Scrape URL\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -400,
+        -768
+      ],
+      "id": "7f2e16ae-f2cb-416a-ab6b-a8ffddf10f1d",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json[\"Scrape URL\"] }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "en-IN,en;q=0.9"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -944,
+        -512
+      ],
+      "id": "444cd425-2df0-4ca7-8b84-70250a3ed1ef",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "User Ratings",
+              "cssSelector": "div[class*=\"userRating\"]"
+            },
+            {
+              "key": "Market Status",
+              "cssSelector": "#pdp-market-status"
+            },
+            {
+              "key": "O S Version",
+              "cssSelector": "#mobile-pdp-t-specs-container > div:nth-child(6) > div._simpleSpecValues_108mz_208 > span"
+            },
+            {
+              "key": "Store Price ",
+              "cssSelector": "#mobile-gts-store-data div[class*=\"storePriceCard\"]",
+              "returnArray": true
+            },
+            {
+              "key": "Over all Price",
+              "cssSelector": "#pdp-mobile-price-value"
+            },
+            {
+              "key": "OS Updates",
+              "cssSelector": "#operating-system > astro-island:nth-child(3) > ul > li:nth-child(2) > span._valueElement_1cdzv_75"
+            },
+            {
+              "key": "Release Date",
+              "cssSelector": "#pdpHeroSection > div._phoneMetaInfo_sx3sc_1._hasBothSides_sx3sc_45 > div > p > span"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        -656,
+        -512
+      ],
+      "id": "34a7061d-b3ac-4054-be83-4dc256775fee",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3efce5cd-7b1f-4682-9cac-d110d401726a",
+              "name": "Row Number",
+              "value": "={{ $('If').item.json.row_number }}",
+              "type": "string"
+            },
+            {
+              "id": "70146efd-9ef4-4ae3-953a-661089cf1e26",
+              "name": "Post ID",
+              "value": "={{ $('If').item.json['Post ID'] }}",
+              "type": "string"
+            },
+            {
+              "id": "59746706-7b92-40a0-93e2-899d28b3ff2a",
+              "name": "Market Status",
+              "value": "={{ $json[\"Market Status\"] === \"In Stock\" ? \"Available\" : ($json[\"Market Status\"] === \"Offline Only\" || $json[\"Market Status\"] === \"Launched\" ? \"Upcoming\" : $json[\"Market Status\"]) }}",
+              "type": "string"
+            },
+            {
+              "id": "938c2a3a-4216-4555-930e-d172a936e166",
+              "name": "User Ratings",
+              "value": "={{\n  String($json[\"User Ratings\"] ?? \"\")\n    .replace(/\\(\\s*([\\d,.]+)(K|M)?\\s*Ratings\\s*\\)/i, (_, n, suffix) => {\n      if (suffix) {\n        return `(${n}${suffix} Ratings)`;\n      }\n      return `(${Number(n.replace(/,/g, \"\"))} Ratings)`;\n    })\n    .replace(/\\s+/g, \" \")\n    .trim()\n}}",
+              "type": "string"
+            },
+            {
+              "id": "a700a421-cd72-4d87-bb73-9f17acdb2184",
+              "name": "Amazon Price ",
+              "value": "={{\n  (($json[\"Store Price \"] || [])\n    .find(x => /Amazon\\s+icon/i.test(x)) || \"\")\n    .match(/₹\\s*[\\d,]+/)?.[0]\n  || $('Get row(s) in sheet1').item.json[\"Amazon Price\"]\n  || \"\"\n}}",
+              "type": "string"
+            },
+            {
+              "id": "84b341ce-600d-4627-a44d-08fb3673de57",
+              "name": "Flipkart Price",
+              "value": "={{\n  (($json[\"Store Price \"] || [])\n    .find(x => /Flipkart\\s+icon/i.test(x)) || \"\")\n    .match(/₹\\s*[\\d,]+/)?.[0]\n  || $('Get row(s) in sheet1').item.json[\"Flipkart Price\"]\n  || \"\"\n}}",
+              "type": "string"
+            },
+            {
+              "id": "17cb7a31-ac5f-4ba8-8557-e69ef2ef062b",
+              "name": "WP ACF Variant",
+              "value": "={{ $('Get row(s) in sheet1').item.json[\"WP Acf Variant\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "dcfb4092-d350-4169-8394-a51f297338e2",
+              "name": "Match Key",
+              "value": "={{ $('Get row(s) in sheet1').item.json[\"Match Key\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "c9e38338-cf47-4f9a-9427-b891115fdb91",
+              "name": "O S Updates",
+              "value": "={{ $json[\"OS Updates\"] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -384,
+        -512
+      ],
+      "id": "349b4a3f-0766-4ed5-a906-24f1982aaceb",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Your Sheet Name",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Post ID": "={{ $json[\"Post ID\"] }}",
+            "User ratings ": "={{ $json[\"User Ratings\"] }}",
+            "O S Version": "={{ $json[\"O S Version\"] }}",
+            "Market Status": "={{ $json[\"Market Status\"] }}",
+            "Flipkart Price": "={{ $json[\"Flipkart Price\"] }}",
+            "Amazon Price": "={{ $json[\"Amazon Price \"] }}",
+            "Last Updated": "={{ $now }}",
+            "Scrape Status": "Done",
+            "WP Acf Variant": "={{ $json[\"WP ACF Variant\"] }}",
+            "Match Key": "={{ $json[\"Match Key\"] }}",
+            "Post Title": "={{ $('Get row(s) in sheet1').item.json[\"Post Title\"] }}",
+            "Over all Price": "={{ $json[\"Over all Price\"] }}",
+            "Release Date": "={{ $json[\"Release Date\"] }}",
+            "O S Updates": "={{ $json[\"OS Updates\"] }}"
+          },
+          "matchingColumns": [
+            "Match Key"
+          ],
+          "schema": [
+            {
+              "id": "Post Title",
+              "displayName": "Post Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Storage",
+              "displayName": "Storage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Post ID",
+              "displayName": "Post ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Match Key",
+              "displayName": "Match Key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "WP Acf Variant",
+              "displayName": "WP Acf Variant",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Scrape URL",
+              "displayName": "Scrape URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Over all Price",
+              "displayName": "Over all Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Amazon Store",
+              "displayName": "Amazon Store",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Amazon Price",
+              "displayName": "Amazon Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Amazon Affiliate Link",
+              "displayName": "Amazon Affiliate Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Flipkart Store",
+              "displayName": "Flipkart Store",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Flipkart Price",
+              "displayName": "Flipkart Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Flipkart Affiliate Link",
+              "displayName": "Flipkart Affiliate Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "O S Version",
+              "displayName": "O S Version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "O S Updates",
+              "displayName": "O S Updates",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Release Date",
+              "displayName": "Release Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "User ratings ",
+              "displayName": "User ratings ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Market Status",
+              "displayName": "Market Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Updated",
+              "displayName": "Last Updated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Scrape Status",
+              "displayName": "Scrape Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -128,
+        -512
+      ],
+      "id": "2fb5a53f-461e-4683-85c6-e17841d812d5",
+      "name": "Update row in sheet1"
+    },
+    {
+      "parameters": {
+        "batchSize": 30,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        32,
+        -784
+      ],
+      "id": "2003cace-906f-43f8-b02c-d16f621d0010",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        112,
+        -512
+      ],
+      "id": "0acd25f9-3eb2-479a-adb2-ab3924973238",
+      "name": "Wait"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}
