@@ -1,0 +1,114 @@
+{
+  "name": "Mobile Specifications to WordPress ACF",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "YOUR_WEBHOOK_PATH",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -224,
+        0
+      ],
+      "id": "59bb4673-1076-4910-962c-5d2f3e8b70c6",
+      "name": "Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $json.body.data;\n\n// Split input text into lines\nconst lines = input.split('\\n');\n\nlet data = {};\n\n// Extract key:value pairs (lowercased keys)\nlines.forEach(line => {\n  const parts = line.split(':');\n  if (parts.length >= 2) {\n    const key = parts[0].trim().toLowerCase();\n    const value = parts.slice(1).join(':').trim();\n    data[key] = value;\n  }\n});\n\n// FINAL OUTPUT (ACF nested mapping)\nreturn [\n  {\n    json: {\n      title: data[\"mobile name\"] || \"No Name\",\n      acf: {\n        full_specifications: {\n\n          overview: {\n            name: data[\"mobile name\"] || \"\",\n            market_status: data[\"market status\"] || \"\",\n            better: data[\"best feature\"] || \"\",\n            overall_score: data[\"overall score\"] || \"\",\n            d: data[\"display\"] || \"\",\n            rear_c: data[\"camera\"] || \"\",\n            front_c: data[\"selfie\"] || \"\",\n            antutu_score: data[\"antutu score\"] || \"\",\n            gsc: data[\"geekbench single core\"] || \"\",\n            gmc: data[\"geekbench multi core\"] || \"\",\n            user_ratings: data[\"user ratings\"] || \"\",\n            expert_rating: data[\"expert rating\"] || \"\",\n            p: data[\"performance rating\"] || \"\",\n            c: data[\"camera rating\"] || \"\",\n            di: data[\"display rating\"] || \"\",\n            b: data[\"battery rating\"] || \"\",\n            s: data[\"selfie rating\"] || \"\",\n            ch: data[\"charging rating\"] || \"\",\n            pros: data[\"pros\"] || \"\",\n            cons: data[\"cons\"] || \"\",\n            verdict: data[\"verdict\"] || \"\"\n          },\n\n          general: {\n            release: data[\"release\"] || \"\",\n            operating_system: data[\"operating system\"] || \"\",\n            operating_system_updates: data[\"operating system updates\"] || \"\",\n            security_updates: data[\"security updates\"] || \"\",\n            custom_ui: data[\"custom ui\"] || \"\"\n          },\n\n          processor: {\n            chipset: data[\"chipset\"] || \"\",\n            cpu: data[\"cpu\"] || \"\",\n            architecture: data[\"architecture\"] || \"\",\n            fabrication: data[\"fabrication\"] || \"\",\n            graphics: data[\"graphics\"] || \"\",\n            ram: data[\"ram\"] || \"\",\n            ram_type: data[\"ram type\"] || \"\"\n          },\n\n          display: {\n            display_type: data[\"display type\"] || \"\",\n            screen_size: data[\"screen size\"] || \"\",\n            resolution: data[\"resolution\"] || \"\",\n            max_brightness: data[\"max brightness\"] || \"\",\n            refresh_rate: data[\"refresh rate\"] || \"\",\n            screen_protection: data[\"screen protection\"] || \"\",\n            bezel_less_display: data[\"bezel less display\"] || \"\",\n            hdr_support: data[\"hdr support\"] || \"\",\n            aspect_ratio: data[\"aspect ratio\"] || \"\",\n            pixel_density: data[\"pixel density\"] || \"\",\n            screen_to_body_ratio: data[\"screen to body ratio (claimed by the brand)\"] || \"\",\n            cover_display_type: data[\"cover display type\"] || \"\",\n            cover_display_screen_size: data[\"cover display screen size\"] || \"\",\n            cover_display_resolution: data[\"cover display resolution\"] || \"\",\n            cover_display_refresh_rate: data[\"cover display refresh rate\"] || \"\",\n            cover_display_screen_protection: data[\"cover display screen protection\"] || \"\",\n            cover_display_aspect_ratio: data[\"cover display aspect ratio\"] || \"\"\n          },\n\n          design: {\n            height: data[\"height\"] || \"\",\n            width: data[\"width\"] || \"\",\n            weight: data[\"weight\"] || \"\",\n            thickness: data[\"thickness\"] || \"\",\n            build_material: data[\"build material\"] || \"\",\n            water_resistance: data[\"water resistance\"] || \"\",\n            ruggedness: data[\"ruggedness\"] || \"\"\n          },\n\n          rear_camera: {\n            primary_camera_mp: data[\"primary camera mp\"] || \"\",\n            primary_camera_lens_features: data[\"primary camera lens features\"] || \"\",\n            primary_camera_aperture: data[\"primary camera aperture\"] || \"\",\n            primary_camera_focal_length: data[\"primary camera focal length\"] || \"\",\n            primary_camera_sensor_name: data[\"primary camera sensor name\"] || \"\",\n            primary_camera_zoom: data[\"primary camera zoom\"] || \"\",\n\n            secondary_camera_mp: data[\"secondary camera mp\"] || \"\",\n            secondary_camera_aperture: data[\"secondary camera aperture\"] || \"\",\n            secondary_camera_lens_features: data[\"secondary camera lens features\"] || \"\",\n            secondary_camera_focal_length: data[\"secondary camera focal length\"] || \"\",\n            secondary_camera_sensor_name: data[\"secondary camera sensor name\"] || \"\",\n            secondary_camera_zoom: data[\"secondary camera zoom\"] || \"\",\n\n            tertiary_camera_mp: data[\"tertiary camera mp\"] || \"\",\n            tertiary_camera_aperture: data[\"tertiary camera aperture\"] || \"\",\n            tertiary_camera_lens_features: data[\"tertiary camera lens features\"] || \"\",\n            tertiary_camera_focal_length: data[\"tertiary camera focal length\"] || \"\",\n            tertiary_camera_sensor_name: data[\"tertiary camera sensor name\"] || \"\",\n            tertiary_camera_zoom: data[\"tertiary camera zoom\"] || \"\",\n\n            quaternary_camera_mp: data[\"quaternary camera mp\"] || \"\",\n            quaternary_camera_aperture: data[\"quaternary camera aperture\"] || \"\",\n            quaternary_camera_lens_features: data[\"quaternary camera lens features\"] || \"\",\n            quaternary_camera_focal_length: data[\"quaternary camera focal length\"] || \"\",\n            quaternary_camera_sensor_name: data[\"quaternary camera sensor name\"] || \"\",\n            quaternary_camera_zoom: data[\"quaternary camera zoom\"] || \"\",\n\n            autofocus: data[\"autofocus\"] || \"\",\n            ois: data[\"ois\"] || \"\",\n            flash: data[\"flash\"] || \"\",\n            image_resolution: data[\"image resolution\"] || \"\",\n            camera_settings: data[\"camera settings\"] || \"\",\n            video_recording: data[\"video recording\"] || \"\",\n            video_recording_features: data[\"video recording features\"] || \"\",\n            camera_features: data[\"camera features\"] || \"\"\n          },\n\n          front_camera: {\n            mp: data[\"mp\"] || \"\",\n            aperture: data[\"aperture\"] || \"\",\n            lens_features: data[\"lens features\"] || \"\",\n            focal_length: data[\"focal length\"] || \"\",\n            sensor_name: data[\"sensor name\"] || \"\",\n            autofocus: data[\"autofocus\"] || \"\",\n            flash: data[\"flash\"] || \"\",\n            video_recording: data[\"video recording\"] || \"\"\n          },\n\n          battery_and_charger: {\n            capacity: data[\"capacity\"] || \"\",\n            battery_type: data[\"battery type\"] || \"\",\n            charger: data[\"charger\"] || \"\",\n            wireless_charger: data[\"wireless charger\"] || \"\"\n          },\n\n          storage: {\n            internal_storage: data[\"internal storage\"] || \"\",\n            external_storage: data[\"external storage\"] || \"\",\n            expandable_storage: data[\"expandable storage\"] || \"\"\n          },\n\n          network_and_connectivity: {\n            sim_slots: data[\"sim slots\"] || \"\",\n            network_support: data[\"network support\"] || \"\",\n            volte: data[\"volte\"] || \"\",\n            wifi: data[\"wifi\"] || \"\",\n            features: data[\"features\"] || \"\",\n            bluetooth: data[\"bluetooth\"] || \"\",\n            gps: data[\"gps\"] || \"\"\n          },\n\n          multimedia: {\n            stereo_speakers: data[\"stereo speakers\"] || \"\",\n            audio_jack: data[\"audio jack\"] || \"\"\n          },\n\n          sensors: {\n            fingerprint_sensors: data[\"fingerprint sensors\"] || \"\",\n            fingerprint_sensors_position: data[\"fingerprint sensors position\"] || \"\",\n            other_sensors: data[\"other sensors\"] || \"\"\n          }\n\n        },\n\n        price: {\n\n          v1: {\n            storage: data[\"v1 storage\"] || \"\",\n            amazon: data[\"v1 amazon\"] || \"\",\n            amazon_price: data[\"v1 amazon price\"] || \"\",\n            amazon_link: data[\"v1 amazon link\"] || \"\",\n            flipkart: data[\"v1 flipkart\"] || \"\",\n            flipkart_price: data[\"v1 flipkart price\"] || \"\",\n            flipkart_link: data[\"v1 flipkart link\"] || \"\"\n          },\n\n          v2: {\n            storage: data[\"v2 storage\"] || \"\",\n            amazon: data[\"v2 amazon\"] || \"\",\n            amazon_price: data[\"v2 amazon price\"] || \"\",\n            amazon_link: data[\"v2 amazon link\"] || \"\",\n            flipkart: data[\"v2 flipkart\"] || \"\",\n            flipkart_price: data[\"v2 flipkart price\"] || \"\",\n            flipkart_link: data[\"v2 flipkart link\"] || \"\"\n          },\n\n          v3: {\n            storage: data[\"v3 storage\"] || \"\",\n            amazon: data[\"v3 amazon\"] || \"\",\n            amazon_price: data[\"v3 amazon price\"] || \"\",\n            amazon_link: data[\"v3 amazon link\"] || \"\",\n            flipkart: data[\"v3 flipkart\"] || \"\",\n            flipkart_price: data[\"v3 flipkart price\"] || \"\",\n            flipkart_link: data[\"v3 flipkart link\"] || \"\"\n          },\n\n          v4: {\n            storage: data[\"v4 storage\"] || \"\",\n            amazon: data[\"v4 amazon\"] || \"\",\n            amazon_price: data[\"v4 amazon price\"] || \"\",\n            amazon_link: data[\"v4 amazon link\"] || \"\",\n            flipkart: data[\"v4 flipkart\"] || \"\",\n            flipkart_price: data[\"v4 flipkart price\"] || \"\",\n            flipkart_link: data[\"v4 flipkart link\"] || \"\"\n          }\n\n        }\n\n      }\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        0
+      ],
+      "id": "31807ce7-abca-4fa1-a035-e62886966018",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_WORDPRESS_SITE_URL/wp-json/wp/v2/mobile",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "title",
+              "value": "={{$json.title}}"
+            },
+            {
+              "name": "status",
+              "value": "=draft"
+            },
+            {
+              "name": "acf",
+              "value": "={{$json.acf}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        336,
+        0
+      ],
+      "id": "7b026c62-7d42-43d1-bcd5-c637626ace7f",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "content": "New Mobile in CPT"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -208,
+        -176
+      ],
+      "typeVersion": 1,
+      "id": "85612427-9478-46e4-81ab-2f021b3c43bb",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}
