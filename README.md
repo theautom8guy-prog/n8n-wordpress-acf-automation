@@ -19,4 +19,4 @@ Two practical n8n workflows built and tested locally on Docker to reduce manual 
 2. Open n8n and import the workflow using the Workflow menu -> **Import JSON**.
 3. Replace placeholder URLs, Sheet IDs, and add your own WordPress / Google Sheets credentials.
 
-> Note: Credentials, private URLs, and Sheet IDs have been removed before publishing. Built by [@theautom8guy](https://github.com/YOUR-USERNAME).
+> Note: Credentials, private URLs, and Sheet IDs have been removed before publishing. Built by [github.com/theautom8guy-prog](https://github.com/theautom8guy-prog).
